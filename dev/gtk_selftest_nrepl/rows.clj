@@ -613,7 +613,11 @@
         dir (:dir @fixture*)
         port-file (io/file dir ".nrepl-port")
         port-text (when (.exists port-file) (slurp port-file))
-        kids (shell/sh "pgrep" "-P" (str self))]
+        kids (shell/sh "pgrep" "-P" (str self))
+        ;; what the leftover children are, for the failing row's data
+        kid-pids (remove str/blank? (str/split-lines (str (:out kids))))
+        kid-info (when (seq kid-pids)
+                   (:out (shell/sh "ps" "-o" "pid=,stat=,args=" "-p" (str/join "," kid-pids))))]
     (support/check :nrepl-close-kills-child
                    (and (some? pid) (str/blank? (str (:out ps))))
                    {:pid pid :ps-out (:out ps)})
@@ -622,4 +626,4 @@
                    {:port-text port-text})
     (support/check :nrepl-close-no-children
                    (str/blank? (str (:out kids)))
-                   {:pgrep-out (:out kids)})))
+                   {:pgrep-out (:out kids) :children kid-info})))
