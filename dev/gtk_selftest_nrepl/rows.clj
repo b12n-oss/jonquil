@@ -614,10 +614,14 @@
         port-file (io/file dir ".nrepl-port")
         port-text (when (.exists port-file) (slurp port-file))
         kids (shell/sh "pgrep" "-P" (str self))
-        ;; what the leftover children are, for the failing row's data
+        ;; Each child's state and command line. Jolt from v0.8.32 on compiles
+        ;; in a background child of its own, jolt --aot-worker <jobs file>,
+        ;; which can still be running here on a cold cache (measured on
+        ;; Linux CI). It isn't Jonquil's, so it doesn't count.
         kid-pids (remove str/blank? (str/split-lines (str (:out kids))))
-        kid-info (when (seq kid-pids)
-                   (:out (shell/sh "ps" "-o" "pid=,stat=,args=" "-p" (str/join "," kid-pids))))]
+        kid-lines (when (seq kid-pids)
+                    (str/split-lines (str (:out (shell/sh "ps" "-o" "pid=,stat=,args=" "-p" (str/join "," kid-pids))))))
+        ours (vec (remove #(str/includes? % " --aot-worker ") kid-lines))]
     (support/check :nrepl-close-kills-child
                    (and (some? pid) (str/blank? (str (:out ps))))
                    {:pid pid :ps-out (:out ps)})
@@ -625,5 +629,5 @@
                    (= "4242\n" port-text)
                    {:port-text port-text})
     (support/check :nrepl-close-no-children
-                   (str/blank? (str (:out kids)))
-                   {:pgrep-out (:out kids) :children kid-info})))
+                   (empty? ours)
+                   {:pgrep-out (:out kids) :children ours})))
