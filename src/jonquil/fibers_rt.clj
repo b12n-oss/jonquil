@@ -32,7 +32,10 @@
   [f]
   (let [s (str/replace (str f) #"@[0-9a-f]+$" "")
         demunge (try (requiring-resolve 'clojure.repl/demunge) (catch Throwable _ nil))]
-    (if (or (str/includes? s "AFunction") (str/blank? s))
+    ;; an anonymous fn prints as clojure.lang.AFunction$fn__0 on a Jolt up
+    ;; to v0.8.31 and as my_app.core$eval12$fn__34 from v0.8.32 on, as on
+    ;; the JVM
+    (if (or (str/includes? s "AFunction") (str/blank? s) (re-find #"\$fn__\d+$" s))
       "a fn"
       (let [named (-> s (str/replace #"\$fn__\d+" ""))]
         (if demunge (demunge named) (str/replace-first named "$" "/"))))))

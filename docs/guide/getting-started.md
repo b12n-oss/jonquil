@@ -28,7 +28,7 @@ describes.
 ## Requirements
 
 - **[Jolt](https://github.com/jolt-lang/jolt)**, v0.8.23 or later, tested
-  on v0.8.27. Line counts, the last error's frames, Break on error and
+  on v0.8.32. Line counts, the last error's frames, Break on error and
   breakpoints need v0.8.24 or later. Building Jolt from source needs a
   threaded Chez Scheme 10.x on `PATH`; Jolt's own `make` provisions one if
   missing.

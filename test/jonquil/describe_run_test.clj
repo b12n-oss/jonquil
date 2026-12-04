@@ -35,6 +35,9 @@
         (is (false? (:private? (row rows :name "f"))))
         (is (true? (:private? (row rows :name "p"))))
         (is (true? (:macro? (row rows :name "m"))))
+        ;; Jolt from v0.8.32 on gives a load-string var the :file
+        ;; "NO_SOURCE_FILE", as the JVM does
+        (is (nil? (:file (row rows :name "f"))))
         ;; Jolt v0.8.27 gives a defmacro from load-string no :line
         (is (every? number? (map #(:line (row rows :name %)) ["f" "p"])))))))
 
@@ -45,7 +48,9 @@
   (is (thrown? Exception (dr/vars-snippet {:ns "a) (b"}))))
 
 (deftest odd-meta-keeps-the-row
-  (with-ns "uf4.fx.odd" "(def ^{:doc 42 :arglists :bad} odd 1) (alter-meta! #'odd dissoc :line)"
+  ;; (resolve 'odd), not #'odd: Jolt v0.8.32's analyzer throws on any later
+  ;; reference to a var whose :arglists isn't a seq (fixed on Jolt main)
+  (with-ns "uf4.fx.odd" "(def ^{:doc 42 :arglists :bad} odd 1) (alter-meta! (resolve 'odd) dissoc :line)"
     (fn []
       (let [r (row (:vars (value (dr/vars-snippet {:ns "uf4.fx.odd"}))) :name "odd")]
         (is (some? r))

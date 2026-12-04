@@ -44,7 +44,7 @@ body:
     attributes:
       label: Jolt version
       description: "`jolt --version`, if you have Jolt installed."
-      placeholder: jolt v0.8.27
+      placeholder: jolt v0.8.32
   - type: dropdown
     id: install
     attributes:

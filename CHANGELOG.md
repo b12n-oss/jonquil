@@ -6,6 +6,16 @@ everything that shipped before that.
 
 ## [Unreleased]
 
+### Changed
+
+- CI and the Linux image test on Jolt v0.8.32 (was v0.8.27). Jonquil still runs on v0.8.23 and later.
+
+### Fixed
+
+- On Jolt v0.8.32 and later, `jonquil_test` failed with "Could not locate ... on classpath" for a test namespace whose file is outside the source paths and was loaded with Run. Those Jolts refuse to reload such a namespace, as JVM Clojure does. Jonquil now runs its tests as they are loaded.
+- On Jolt v0.8.32 and later, the Processes panel named an anonymous function's fiber after its namespace. It reads "a fn" again.
+- On Jolt v0.8.32 and later, the Namespaces panel and `jonquil_vars` gave a var defined at the prompt the file `NO_SOURCE_FILE`. Such a var has no file again.
+
 ## [0.6.0] - 2026-11-19
 
 ### Added

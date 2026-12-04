@@ -44,6 +44,9 @@
          (plain (call "jonquil_eval" {"code" "(println \"hi\") (+ 1 2)"})))))
 
 (deftest eval-data-names-the-parts
+  ;; the tests share one session and run in no fixed order (Jolt v0.8.32
+  ;; runs them in hash order), so an earlier one may have left another ns
+  (call "jonquil_eval" {"code" "(in-ns 'user)"})
   (let [d (:data (call "jonquil_eval" {"code" "(println \"hi\") (+ 1 2)"}))]
     (is (= {"status" "ok" "output" "hi\n" "value" "3" "ns" "user"} (dissoc d "ms")))
     (is (nat-int? (get d "ms")))))

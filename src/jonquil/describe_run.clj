@@ -43,7 +43,7 @@
         {:name (str s)
          :arglists (if (sequential? a) (vec (map pr-str a)) [])
          :doc (when (string? d) (apply str (take-while (fn [c] (not= c \newline)) d)))
-         :file (when (and (string? f) (not= f "NO_SOURCE_PATH")) f)
+         :file (when (and (string? f) (not= f "NO_SOURCE_PATH") (not= f "NO_SOURCE_FILE")) f)
          :line (when (number? l) l)
          :private? (boolean (:private m))
          :macro? (boolean (:macro m))
