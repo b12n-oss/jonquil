@@ -101,10 +101,12 @@
 ;; that was renamed or deleted would stay in the namespace and keep running.
 ;; A reloaded deftest has a new :test fn. The ones whose fn is unchanged
 ;; after a reload are no longer in the file, and are unmapped. When no test
-;; changed at all, the file may not have been read: Jolt reloads a
-;; namespace it finds no file for as a no-op. So the unchanged tests go
-;; only when the namespace's file is on the load path, and a namespace
-;; defined in the session keeps its tests.
+;; changed at all, the file may not have been read. So the unchanged tests
+;; go only when the namespace's file is on the load path, and a namespace
+;; defined in the session keeps its tests. Such a namespace isn't reloaded
+;; at all: a Jolt up to v0.8.31 reloads it as a no-op, and from v0.8.32 on
+;; the reload throws FileNotFoundException, as JVM Clojure's does. One that
+;; isn't loaded yet is still required, so a wrong name gets its error.
 (def ^:private reload-form
   (qualified
    '(fn [ns-sym]
@@ -120,11 +122,13 @@
                              base (swap (swap (str ns-sym) "-" "_") "." "/")]
                          (some (fn [ext] ((rv 'clojure.java.io/resource) (str base ext)))
                                [".clj" ".cljc" ".jolt"])))
+            on-path (on-path?)
             before (test-fns)
-            _ (require ns-sym :reload)
+            _ (when (or on-path (nil? (find-ns ns-sym)))
+                (require ns-sym :reload))
             after (test-fns)
             fresh (into {} (remove (fn [[s f]] (identical? f (get before s))) after))]
-        (when (or (seq fresh) (on-path?))
+        (when (or (seq fresh) on-path)
           (doseq [s (remove fresh (keys after))]
             (ns-unmap ns-sym s)))))))
 

@@ -13,14 +13,14 @@
             [jolt.ffi :as ffi]
             [gtk-async :refer [await-until go-row on-gtk]]
             [gtk-selftest-window.support :as support]
-            [jonquil.evaluator :as ev]
             [jonquil.gtk.editor :as editor]
             [jonquil.gtk.ffi :as g]
             [jonquil.gtk.find-bar :as find-bar]
             [jonquil.gtk.window.files :as win-files]
             [jonquil.gtk.window.layout :as win-layout]
             [jonquil.header :as header]
-            [jonquil.gtk.window.run :as win-run]))
+            [jonquil.gtk.window.run :as win-run]
+            [jonquil.session :as session]))
 
 (defn- boom [msg] (fn [& _] (throw (ex-info msg {}))))
 
@@ -178,13 +178,18 @@
 (defn row-reset-toggle-throw-contained
   "Toggles Reset on Run twice while set-mode! throws, so the tick ends where
   it started, then once more with set-mode! restored so the evaluator's own
-  mode matches the tick again."
+  mode matches the tick again. The window's evaluator here is the in-process
+  session, whose set-mode! method calls session/set-mode!, and that plain
+  fn is the one redefined: a call of a protocol method on a record that
+  implements it doesn't go through the method's var on Jolt from v0.8.31
+  on (measured; v0.8.27 did), so a with-redefs of ev/set-mode! is never
+  seen."
   [ui]
   (status-row ui {:row-id :reset-toggle-throw-contained :where "reset on run" :msg "forced reset-toggle failure"
                   :fire! (fn [msg]
                            (let [chk (:reset-check ui)
                                  was (g/gtk-check-button-get-active chk)]
-                             (with-redefs [ev/set-mode! (boom msg)]
+                             (with-redefs [session/set-mode! (boom msg)]
                                (g/gtk-check-button-set-active chk (if (zero? was) 1 0)))
                              (g/gtk-check-button-set-active chk was)))}))
 

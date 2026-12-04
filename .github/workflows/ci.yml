@@ -63,7 +63,7 @@ jobs:
       - name: Install jolt
         uses: jlt-commons/setup-jolt@v1
         with:
-          version: "0.8.27"
+          version: "0.8.32"
 
       - name: jolt test
         run: jolt test

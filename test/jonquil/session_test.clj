@@ -177,7 +177,12 @@
     (spit f text)
     (.getCanonicalPath f)))
 
-(defn- var-meta [sym] (select-keys (meta (resolve sym)) [:file :line]))
+;; Jolt from v0.8.32 on gives a var evaluated with no source path the :file
+;; "NO_SOURCE_FILE", as the JVM does; earlier ones give it none. Both mean
+;; no file here.
+(defn- var-meta [sym]
+  (let [m (select-keys (meta (resolve sym)) [:file :line])]
+    (if (= "NO_SOURCE_FILE" (:file m)) (dissoc m :file) m)))
 
 (deftest a-run-of-a-saved-file-gives-its-vars-the-file-test
   ;; Before, a Run's vars had a line and no file (load-string), so F12 from

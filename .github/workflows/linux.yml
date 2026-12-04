@@ -48,7 +48,7 @@ jobs:
       - name: Install jolt
         uses: jlt-commons/setup-jolt@v1
         with:
-          version: "0.8.27"
+          version: "0.8.32"
 
       - name: jolt linux:test --arch amd64
         run: jolt linux:test --arch amd64
@@ -75,7 +75,7 @@ jobs:
       - name: Install jolt
         uses: jlt-commons/setup-jolt@v1
         with:
-          version: "0.8.27"
+          version: "0.8.32"
 
       # The task exits non-zero while the known rows fail, so its status is
       # kept for the next step to judge instead of failing the job here.

@@ -140,7 +140,9 @@
   ;; point at untitled.clj, nor a dirty buffer's at lines its file lacks
   (let [dir (temp-project) e (make dir)
         path (str dir "/src/demo/pf.clj")
-        file-of (fn [sym] (:printed (first (run e (str "(:file (meta (var " sym ")))") false))))]
+        ;; a Jolt from v0.8.32 on gives a var evaluated with no source path
+        ;; the :file "NO_SOURCE_FILE", as the JVM does; that reads as nil here
+        file-of (fn [sym] (:printed (first (run e (str "(let [f (:file (meta (var " sym ")))] (when-not (= f \"NO_SOURCE_FILE\") f))") false))))]
     (try
       (is (nil? (ev/start! e)))
       (is (= :ok (:status (first (run e "1" false)))))

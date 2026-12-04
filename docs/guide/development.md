@@ -303,7 +303,7 @@ fail and fails when any other row does, and its summary names the rows.
 
 | Task | What it does |
 |---|---|
-| `jolt linux:image` | builds `jonquil-linux:<arch>` (Ubuntu 26.04, GTK 4, VTE, Xvfb, Jolt v0.8.27) |
+| `jolt linux:image` | builds `jonquil-linux:<arch>` (Ubuntu 26.04, GTK 4, VTE, Xvfb, Jolt v0.8.32) |
 | `jolt linux:test [ns...]` | `jolt test` on a copy of the checkout |
 | `jolt linux:selftest` | `jolt gtk:selftest` under Xvfb |
 | `jolt linux:build` | `jolt app:build`; the binary lands in `target/linux/<arch>/` |
@@ -425,7 +425,7 @@ logged in to, so they run on a developer's Mac before a pull request.
 
 `.github/workflows/lint.yml` runs `jolt lint:strict` and `jolt lsp:format-check`
 on `ubuntu-latest`, with Jolt installed to run the tasks, plus the `metrics`
-job (Jolt 0.8.27). `ci.yml` calls it, and it runs by hand from the Actions
+job (Jolt 0.8.32). `ci.yml` calls it, and it runs by hand from the Actions
 tab or with `gh workflow run lint.yml`.
 
 ### The attribution workflow

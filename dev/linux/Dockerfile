@@ -20,8 +20,8 @@ RUN apt-get update \
       build-essential uuid-dev libncurses-dev liblz4-dev xxd \
  && rm -rf /var/lib/apt/lists/*
 
-ARG JOLT_VERSION=v0.8.27
-ARG JOLT_SHA256_AMD64=7aedce645a5840772a74e0341da73e6e072f41107ee2b304fc7a4947021a64b4
+ARG JOLT_VERSION=v0.8.32
+ARG JOLT_SHA256_AMD64=947c850f1b8ba3a6b15da8f9584f411729107f30c190738193897289d22bca21
 
 # Downloads use curl --retry 5 --retry-all-errors because GitHub drops the odd
 # connection from inside a build. The Jolt archive is unpacked with bsdtar, not
