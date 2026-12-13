@@ -214,7 +214,7 @@
 (deftest remove-tab-order-test
   (let [log (atom [])
         lg (fn [x] (swap! log conj x))
-        mk (fn [n] {:id n :root (keyword "r" (str n))
+        mk (fn [n] {:id n :root (keyword (str "r" n))
                     :flash-fns {:cancel! (fn [] (lg [:cancel n]))}
                     :project (atom nil)})
         ctx-for (fn [ts active]
@@ -235,7 +235,7 @@
             ctx (ctx-for [t1 (mk 2) (mk 3)] 2)]
         (#'win-tabs/remove-tab! ctx 2)
         (is (= [[:hook :on-tab-removed 2] [:cancel 2] [:release 2] [:dispose 2]
-                [:remove-page :r/2] [:labels] [:page :r/3] [:switch 3]]
+                [:remove-page :r2] [:labels] [:page :r3] [:switch 3]]
                @log))
         (is (= [1 3] (mapv :id @(:tabs ctx))))
         (is (= 3 @(:active-id ctx)))
